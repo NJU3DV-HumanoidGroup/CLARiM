@@ -914,6 +914,36 @@ pre { font-size:14px }
  #ablation::before { content:"Ablation study" }
 }
 
+/* Full author information is available from the compact hero byline. */
+.research .notes { flex-wrap:wrap; row-gap:var(--space-1) }
+.research .notes > span { white-space:nowrap }
+#show-affiliations { color:var(--accent); display:inline-flex; align-items:center; gap:2px; min-height:24px; font-weight:600 }
+#show-affiliations .icon { --icon:14px }
+#show-affiliations:hover,.author-email:hover { color:var(--accent-hover); text-decoration:underline; text-underline-offset:3px }
+#affiliations { font-size:var(--size-ui); line-height:1.5; overflow:hidden; padding-block:0 }
+#affiliations[open] { display:flex; flex-direction:column }
+#affiliations .line { flex:none; padding-top:var(--space-5); padding-bottom:var(--space-3); gap:var(--space-2) }
+#affiliations .close { flex:none }
+#affiliations-title { font-size:clamp(24px,4.4vw,34px) }
+.affiliation-details { padding:var(--space-1) var(--space-1) var(--space-6); margin-inline:calc(-1 * var(--space-1)); overflow:auto; overscroll-behavior:contain }
+.author-names,.author-key { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4) }
+.author-names span { font-weight:500; overflow-wrap:anywhere }
+.author-key { color:var(--muted); margin-top:var(--space-3); font-size:var(--size-note); row-gap:var(--space-1) }
+.author-key b { font-weight:600; color:var(--accent) }
+#affiliations ol { margin-block:var(--space-5); padding:var(--space-4) 0 var(--space-4) 1.6em; border-block:1px solid var(--rule); color:var(--secondary) }
+#affiliations li { padding-left:var(--space-1); overflow-wrap:anywhere }
+#affiliations li+li { margin-top:var(--space-2) }
+#affiliations li::marker { color:var(--accent); font-weight:600 }
+#affiliations h3 { font:600 var(--size-ui)/1.5 var(--sans); letter-spacing:normal }
+.author-contacts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:var(--space-3); margin-top:var(--space-2); color:var(--secondary) }
+.author-email { color:var(--accent); display:block; width:fit-content; max-width:100%; overflow-wrap:anywhere }
+@media(max-width:399px) {
+ .research .notes { column-gap:var(--space-2) }
+ #show-affiliations { flex-basis:100%; justify-content:center }
+ #affiliations .line { padding-top:var(--space-3) }
+ .author-names { column-gap:var(--space-3) }
+}
+
 /* Both tables remain readable if a viewer suppresses inline scripts. */
 #results:not(.switch-ready) .results-controls, #results:not(.switch-ready) .experiment-heading label, #results:not(.switch-ready) #main-scores { display:none }
 #results:not(.switch-ready) #results-track { display:block; transform:none }
@@ -1067,7 +1097,7 @@ SOFTWARE.
     <span>Zhiyuan Liu</span><span>Qiu Shen</span>
     <span>Xiaoxiao Long<sup>†</sup></span><span>Zihao Zhang<sup>†</sup></span>
    </div>
-   <p class="notes"><span><b>*</b> <span>Equal contribution</span></span><span><b>†</b> <span>Corresponding authors</span></span></p>
+   <p class="notes"><span><b>*</b> <span>Equal contribution</span></span><span><b>†</b> <span>Corresponding authors</span></span><button type="button" id="show-affiliations" aria-controls="affiliations" aria-haspopup="dialog">Affiliations<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button></p>
    <div class="actions">
     <a href="#video" id="watch" class="btn primary"><svg class="icon fill" aria-hidden="true"><use href="#i-play"></use></svg><span>Watch video</span><time class="runtime" datetime="PT2M48S">2:48</time></a>
     <button id="read" class="btn"><svg class="icon " aria-hidden="true"><use href="#i-file-text"></use></svg><span>Read abstract</span></button>
@@ -1246,6 +1276,37 @@ SOFTWARE.
 </section>
 </main>
 <footer><div class="wrap line"><a class="brand" href="#home"><svg class="logo" aria-hidden="true"><use href="#project-mark"/></svg>CLARiM</a><a class="plain" href="#home"><span>Back to top</span><svg class="icon " aria-hidden="true"><use href="#i-arrow-up"></use></svg></a></div></footer>
+<dialog id="affiliations" aria-labelledby="affiliations-title">
+ <div class="line"><h2 id="affiliations-title">Authors and affiliations</h2><button type="button" class="plain close" aria-label="Close affiliations" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
+ <div class="affiliation-details">
+  <p class="author-names">
+   <span>Wenhui Hu<sup>1,2,*</sup></span>
+   <span>Duoyao Xu<sup>1,*</sup></span>
+   <span>Xinhao Jiang<sup>1</sup></span>
+   <span>Chenyue Zhou<sup>3</sup></span>
+   <span>Zhijie Yan<sup>4</sup></span>
+   <span>Xiyu Wang<sup>1</sup></span>
+   <span>Zhiyuan Liu<sup>5,6</sup></span>
+   <span>Qiu Shen<sup>1</sup></span>
+   <span>Xiaoxiao Long<sup>1,†</sup></span>
+   <span>Zihao Zhang<sup>2,†</sup></span>
+  </p>
+  <p class="author-key"><span><b>*</b> Equal contribution</span><span><b>†</b> Corresponding authors</span></p>
+  <ol aria-label="Affiliations">
+   <li>Nanjing University, Nanjing, China</li>
+   <li>Jiangsu Key Laboratory of AI for Industries, Institute of AI for Industries, Chinese Academy of Sciences, Nanjing, China</li>
+   <li>Nanjing University of Aeronautics and Astronautics, Nanjing, China</li>
+   <li>The Chinese University of Hong Kong, Shenzhen, China</li>
+   <li>Beijing Institute of Technology, Beijing, China</li>
+   <li>Zhongguancun Academy, Beijing, China</li>
+  </ol>
+  <h3>Corresponding authors</h3>
+  <div class="author-contacts">
+   <p><span>Xiaoxiao Long</span><a class="author-email">xxlong@nju.edu.cn</a></p>
+   <p><span>Zihao Zhang</span><a class="author-email">zhzhang@iaii.ac.cn</a></p>
+  </div>
+ </div>
+</dialog>
 <dialog id="abstract" aria-labelledby="abstract-title">
  <div class="line"><h2 id="abstract-title">Abstract</h2><button class="plain close" aria-label="Close"><svg class="icon " aria-hidden="true"><use href="#i-x"></use></svg></button></div>
  <div class="prose">
@@ -1319,6 +1380,12 @@ for(const modal of all('dialog')){
  modal.onclick=e=>{if(e.target!==modal)return; const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 }
 $('#read').onclick=()=>$('#abstract').showModal();
+$('#show-affiliations')?.addEventListener('click',()=>{
+ const dialog=$('#affiliations');
+ for(const link of dialog.querySelectorAll('.author-email')) link.href='mailto:'+link.textContent;
+ dialog.showModal();
+ dialog.querySelector('.affiliation-details').scrollTop=0;
+});
 $('#see').onclick=()=>{$('#abstract').close();jump('#results');$('#results-title').focus({preventScroll:true})};
 
 // Move the existing player, retaining the current time, in both theater modes.
