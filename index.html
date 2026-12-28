@@ -402,8 +402,7 @@ sup { vertical-align:super; font-size:.72em; color:var(--accent); line-height:0;
 .video-poster:disabled { cursor:default }
 .video-poster:disabled :is(.middle,.length) { display:none }
 .film-grid aside { display:flex; flex-direction:column; align-self:stretch }
-#chapter-title,#timeline-title { font:600 18px/1.45 var(--sans); margin-bottom:var(--space-3); letter-spacing:0 }
-.chapters { display:grid; grid-auto-rows:1fr; flex:auto }
+.chapters { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; flex:auto }
 /* Method */
 .task { margin-top:var(--space-5); font:400 var(--size-lead)/1.55 var(--serif); color:var(--secondary) }
 .task em { font-style:normal }
@@ -490,7 +489,6 @@ html:has(dialog[open]) { overflow:hidden }
 @media(max-width:1000px) {
  .film-grid { display:block }
  .film-grid aside { margin-top:var(--space-6) }
- .chapters { grid-template-rows:repeat(5,1fr); grid-auto-flow:column; grid-template-columns:1fr 1fr; column-gap:var(--space-8) }
  .actions .btn { --bs-btn-padding-x:var(--space-4); --bs-btn-font-size:14px }
  .authors { font-size:14px }
  .notes { font-size:12px }
@@ -534,8 +532,6 @@ html:has(dialog[open]) { overflow:hidden }
  .expand { justify-content:flex-end; width:var(--hit) }
  .middle { width:56px }
  .middle .icon { --icon:24px }
- .chapters { display:block }
- #chapter-title { font-size:16px }
  .task { font-size:19px; margin-top:var(--space-4) }
  .step { display:flex; flex-direction:column-reverse; align-items:stretch }
  #plan .still, #check .still { margin-block:0 }
@@ -634,8 +630,8 @@ h2 { font-size:var(--size-section); letter-spacing:-.025em; color:var(--text) }
 .middle { width:68px; box-shadow:0 2px 16px #14233835 }
 .video-poster .middle svg { margin-left:var(--space-1); --icon:26px }
 .chapter-heading { display:flex; align-items:center; justify-content:space-between; min-height:36px; padding:0 var(--space-3) var(--space-2) }
-#chapter-title,#timeline-title { font-size:16px; margin:0; color:var(--text) }
-.chapter-index,#demo-progress { font:13px var(--mono); color:var(--muted) }
+.chapter-heading h3 { font:600 16px/1.45 var(--sans); margin:0; color:var(--text); letter-spacing:0 }
+.chapter-index { font:13px var(--mono); color:var(--muted) }
 .chapters { row-gap:var(--space-1) }
 .chapter { display:flex; align-items:center; gap:var(--space-3); min-height:var(--hit); padding:0 var(--space-3); border-radius:var(--radius-control); color:var(--secondary); text-align:left; font-size:var(--size-ui); position:relative; overflow:hidden }
 .chapter time,.jump time { color:var(--muted); font:400 var(--size-note)/1 var(--mono) }
@@ -712,7 +708,7 @@ pre { font-size:14px }
 @media (max-width:1000px) {
  .chapter-heading { min-height:36px }
  .film-grid { display:block }
- .chapters { row-gap:var(--space-1);column-gap:var(--space-6) }
+ .chapters { row-gap:var(--space-1) }
  .authors { column-gap:var(--space-5) }
  .score { display:flex; align-items:flex-start; flex-direction:column; gap:var(--space-2) }
  .comparison { gap:var(--space-2) }
@@ -930,32 +926,19 @@ pre { font-size:14px }
 #video-track { display:grid; grid-template-columns:100% 100%; transform:translateX(-100%) }
 .video-panel { margin:0; padding:4px 6px 6px; min-width:0; touch-action:pan-y pinch-zoom }
 .video-panel[aria-hidden=true] { order:-1; visibility:hidden; pointer-events:none }
-.video-panel :is(.video-poster,.demo-cue) { user-select:none; -webkit-user-select:none }
+.video-panel :is(.video-poster,.chapter) { user-select:none; -webkit-user-select:none }
 .video-panel img { -webkit-user-drag:none }
 .video-home { align-self:start; min-width:0 }
 #demo-poster { background:transparent }
-#demo-poster :is(img,canvas) { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:contain; filter:brightness(.94); transition:filter var(--ease) }
-#demo-poster img { object-fit:cover }
-#demo-poster:hover canvas { filter:brightness(1) }
-#demo-timeline { display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:var(--space-2) }
-#timeline-empty { display:grid; flex:1; place-items:center; text-align:center; font-size:var(--size-ui); color:var(--muted); background:var(--surface); border-radius:var(--radius-panel); padding:var(--space-5) }
-.demo-cue { position:relative; min-height:0; overflow:hidden; background:var(--track); border-radius:var(--radius-control); transition:box-shadow var(--ease) }
-.demo-cue canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:filter var(--ease) }
-.demo-cue time { position:absolute; bottom:6px; left:6px; background:rgb(9 19 35 / 82%); color:white; padding:3px 6px; border-radius:var(--radius-label); font:500 12px/1.2 var(--mono) }
-.demo-cue::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #14243b18 }
-.demo-cue:hover::after { box-shadow:inset 0 0 0 2px var(--rule-strong) }
-.demo-cue[aria-current=true]::after { box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px #fff }
-.demo-cue[aria-current=true] time { background:var(--accent) }
-.demo-cue:hover canvas { filter:brightness(1.1) }
-.demo-cue:focus-visible { outline-offset:1px }
+/* Keep the two-line task caption on the demo cover unobstructed. */
+#demo-duration { top:var(--space-4); bottom:auto }
+#demo-poster img { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:cover }
 @media(max-width:1000px) {
  .video-panel { display:flex; flex-direction:column; row-gap:0 }
  .video-panel aside { flex:1; min-height:0 }
- #demo-timeline { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)) }
 }
 @media(max-width:719px) {
  #video-viewport { margin-top:var(--space-3) }
- #demo-timeline { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)) }
  #video #expand { justify-content:center; width:40px }
 }
 @media(max-width:559px) {
@@ -1152,7 +1135,7 @@ SOFTWARE.
    </div>
   </div>
   <aside aria-labelledby="chapter-title">
-    <div class="chapter-heading"><h3 id="chapter-title">Chapters</h3><span class="chapter-index" aria-hidden="true"></span></div>
+    <div class="chapter-heading"><h3 id="chapter-title">Chapters</h3><span class="chapter-index" aria-hidden="true">01 / 10</span></div>
     <div class="chapters">
      <button class="chapter" data-time="0" aria-current="true"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>The task</span><time>0:00</time><span class="elapsed" aria-hidden="true"></span></button>
      <button class="chapter" data-time="20"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>System overview</span><time>0:20</time><span class="elapsed" aria-hidden="true"></span></button>
@@ -1173,20 +1156,26 @@ SOFTWARE.
     <video id="demo" tabindex="-1" playsinline preload="metadata" src="demo.mp4" aria-label="CLARiM demo"></video>
     <button id="demo-poster" class="video-poster" type="button" aria-label="Play demo">
      <img id="demo-fallback" alt="">
-     <canvas id="demo-cover" hidden aria-hidden="true"></canvas>
      <span class="middle"><svg class="icon fill" aria-hidden="true"><use href="#i-play"/></svg></span>
-     <time class="length" id="demo-duration" hidden></time>
+     <time class="length" id="demo-duration" datetime="PT179S">2:59</time>
     </button>
     <p id="demo-error" class="media-notice" role="status" hidden>Demo unavailable</p>
    </div>
   </div>
-  <aside aria-labelledby="timeline-title">
-   <div class="chapter-heading">
-    <h3 id="timeline-title">Timeline</h3>
-    <span id="demo-progress" aria-hidden="true"></span>
-   </div>
-   <div id="demo-timeline" role="group" aria-label="Jump to a moment in the demo"></div>
-   <p id="timeline-empty" hidden>Preview frames will appear when the demo is available.</p>
+  <aside aria-labelledby="demo-chapter-title">
+    <div class="chapter-heading"><h3 id="demo-chapter-title">Chapters</h3><span class="chapter-index" aria-hidden="true">01 / 10</span></div>
+    <div class="chapters">
+     <button class="chapter" data-time="0" aria-current="true"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>The task</span><time>0:00</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="16"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Go to the red pepper</span><time>0:16</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="23"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Local scene graph</span><time>0:23</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="33.5"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>View planning</span><time>0:33</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="45"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Wrong direction</span><time>0:45</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="64"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>No target point</span><time>1:04</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="80"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Target verified</span><time>1:20</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="87"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Plan and grasp</span><time>1:27</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="129"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Go to the pink plate</span><time>2:09</time><span class="elapsed" aria-hidden="true"></span></button>
+     <button class="chapter" data-time="152.5"><span class="cue" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><i></i><i></i><i></i></span><span>Place the pepper</span><time>2:32</time><span class="elapsed" aria-hidden="true"></span></button>
+    </div>
   </aside>
  </div>
  </div>
@@ -1350,7 +1339,7 @@ SOFTWARE.
 'use strict';
 const $ = s => document.querySelector(s), all = s => Array.from(document.querySelectorAll(s));
 const doc = document.documentElement, film = $('#film'), player = $('#player'), cinema = $('#cinema');
-const chapters = all('.chapter'), links = all('#nav a'), tabs = all('#method [role=tab]');
+const links = all('#nav a'), tabs = all('#method [role=tab]');
 let metric = 0, resetCopy;
 const symbol = (target,name) => target.querySelector('use').setAttribute('href','#i-'+name);
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
@@ -1410,6 +1399,11 @@ const demo=$('#demo'), media=[film,demo], frames=[player,$('#demo-player')];
 const posters=[$('#poster'),$('#demo-poster')], homes=frames.map(node=>node.parentElement);
 const notices=[$('#video-error'),$('#demo-error')], videoTabs=all('.video-tab');
 const videoPanels=videoTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+const chapterSets=videoPanels.map(panel=>({
+ list:panel.querySelector('.chapters'),
+ counter:panel.querySelector('.chapter-index'),
+ buttons:Array.from(panel.querySelectorAll('.chapter'))
+}));
 const videoTrack=$('#video-track'), viewport=$('#video-viewport'), rotation=$('#video-motion');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), interval=3000;
 let selectedVideo=0, automatic=!reduced.matches, inView=false, hovering=false;
@@ -1455,7 +1449,6 @@ function selectVideo(index,timed=false){
     videoTrack.animate([{transform:'translateX(0%)'},{transform:'translateX(-100%)'}],timing)
    ];
   }
-  if(index===1)loadPreviews();
  }
  scheduleVideo();
 }
@@ -1498,7 +1491,6 @@ if('IntersectionObserver' in window){
  new IntersectionObserver(entries=>{
   const entry=entries.at(-1);
   inView=entry.isIntersecting && entry.intersectionRatio>=.3;
-  if(inView && (automatic || selectedVideo===1))loadPreviews();
   scheduleVideo();
  },{threshold:[0,.3]}).observe(viewport);
 }else{inView=true}
@@ -1523,8 +1515,14 @@ cinema.addEventListener('close',()=>{
  scheduleVideo();
 });
 function metadata(){
- if(!Number.isFinite(film.duration))return;
- for(const time of all('.runtime')){time.textContent=clock(film.duration);time.dateTime='PT'+Math.floor(film.duration)+'S'}
+ if(Number.isFinite(film.duration)){
+  for(const time of all('.runtime')){time.textContent=clock(film.duration);time.dateTime='PT'+Math.floor(film.duration)+'S'}
+ }
+ if(Number.isFinite(demo.duration) && demo.duration>0){
+  const length=$('#demo-duration');
+  length.hidden=false;length.dateTime='PT'+Math.floor(demo.duration)+'S';length.textContent=clock(demo.duration);
+  if(demo.videoWidth && demo.videoHeight)cinema.style.setProperty('--demo-ratio',demo.videoWidth/demo.videoHeight);
+ }
 }
 function failure(index){
  const poster=posters[index],video=media[index];
@@ -1533,30 +1531,27 @@ function failure(index){
  if(location.protocol==='file:' && video.error?.code===4){
   notices[index].textContent='Place '+video.getAttribute('src').split('/').pop()+' beside index.html to play this video.';
  }
- if(index===1){
-  $('#demo-timeline').hidden=true;$('#timeline-empty').hidden=false;
- }
  automatic=false;scheduleVideo();
 }
-function sync(){
- let active=chapters[0];
- for(const item of chapters)if(film.currentTime>=Number(item.dataset.time)-.02)active=item;
-  const index=chapters.indexOf(active);
- const end=Number(chapters[index+1]?.dataset.time || film.duration || 168);
- const fraction=(film.currentTime-Number(active.dataset.time))/Math.max(.01,end-Number(active.dataset.time));
- const counter=String(index+1).padStart(2,'0')+' / '+String(chapters.length).padStart(2,'0');
- const countEl=$('.chapter-index');
- if(countEl.textContent!==counter)countEl.textContent=counter;
- for(const item of chapters){
-   if(item===active){
-    if(!item.hasAttribute('aria-current'))item.setAttribute('aria-current','true');
-    item.style.setProperty('--elapsed',Math.max(0,Math.min(fraction,1)));
-   }else if(item.hasAttribute('aria-current')){
-    item.removeAttribute('aria-current');item.style.removeProperty('--elapsed');
-   }
+// Each player owns its chapter progress, including when moved into the dialog.
+function syncChapters(index){
+ const video=media[index],{list,counter,buttons}=chapterSets[index];
+ let current=0;
+ for(let i=1;i<buttons.length && video.currentTime>=Number(buttons[i].dataset.time)-.02;i++)current=i;
+ const active=buttons[current],start=Number(active.dataset.time);
+ const end=buttons[current+1]?Number(buttons[current+1].dataset.time):video.duration;
+ const fraction=end>start?(video.currentTime-start)/(end-start):0;
+ const label=String(current+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0');
+ if(counter.textContent!==label)counter.textContent=label;
+ for(const button of buttons){
+  if(button===active){
+   if(!button.hasAttribute('aria-current'))button.setAttribute('aria-current','true');
+   button.style.setProperty('--elapsed',Math.max(0,Math.min(fraction,1)));
+  }else if(button.hasAttribute('aria-current')){
+   button.removeAttribute('aria-current');button.style.removeProperty('--elapsed');
+  }
  }
- $('.chapters').classList.toggle('playing',!film.paused&&!film.ended);
-
+ list.classList.toggle('playing',!video.paused&&!video.ended);
 }
 function play(at,index=0){
  selectVideo(index);
@@ -1572,13 +1567,19 @@ function play(at,index=0){
    if(index===selectedVideo)poster.focus({preventScroll:true});
   }
  });
- if(index===0)sync();else syncDemo();
+ syncChapters(index);
 }
-film.addEventListener('loadedmetadata',metadata);metadata();
-for(const event of ['timeupdate','play','playing','pause','ended','loadedmetadata'])film.addEventListener(event,sync);
-sync();
-film.addEventListener('seeked',sync);
 media.forEach((video,i)=>{
+ video.addEventListener('loadedmetadata',metadata);
+ const sync=()=>syncChapters(i);
+ for(const event of ['timeupdate','play','playing','pause','ended','loadedmetadata','seeking','seeked'])video.addEventListener(event,sync);
+ sync();
+ for(const button of chapterSets[i].buttons){
+  button.onclick=()=>{
+   if(homes[i].getBoundingClientRect().top<$('.mast').offsetHeight)jump('#video');
+   play(Number(button.dataset.time),i);
+  };
+ }
  video.addEventListener('error',()=>failure(i));
  if(video.error)failure(i);
  video.addEventListener('play',()=>{
@@ -1591,78 +1592,12 @@ media.forEach((video,i)=>{
 });
 $('#watch').onclick=e=>{e.preventDefault();jump('#video');play();film.focus({preventScroll:true})};
 
-// Generate seek points from the user-supplied demo. Sampling never seeks
-// either visible player, needs no third file and never starts audio.
-let cues=[],previewStarted=false;
-function syncDemo(){
- if(!cues.length)return;
- const active=Math.min(cues.length-1,Math.floor(demo.currentTime/demo.duration*cues.length));
- cues.forEach(({button},i)=>{
-  if(i===active)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
- });
- $('#demo-progress').textContent=clock(demo.currentTime)+' / '+clock(demo.duration);
-}
-function demoMetadata(){
- if(!Number.isFinite(demo.duration) || demo.duration<=0 || cues.length)return;
- if(demo.videoWidth && demo.videoHeight)cinema.style.setProperty('--demo-ratio',demo.videoWidth/demo.videoHeight);
- const length=$('#demo-duration');
- length.hidden=false;length.dateTime='PT'+Math.floor(demo.duration)+'S';length.textContent=clock(demo.duration);
- const count=8,step=demo.duration/count;
- for(let i=0;i<count;i++){
-  const at=i*step,button=document.createElement('button'),canvas=document.createElement('canvas'),time=document.createElement('time');
-  button.className='demo-cue';button.type='button';
-  time.textContent=step<1?clock(at)+'.'+Math.floor(at%1*10):clock(at);
-  button.setAttribute('aria-label','Play demo from '+time.textContent);
-  button.setAttribute('aria-controls','demo');
-  canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
-  button.append(canvas,time);
-  button.onclick=()=>play(at,1);
-  $('#demo-timeline').append(button);
-  cues.push({at,button,canvas});
- }
- syncDemo();
- if((inView && automatic) || selectedVideo===1)loadPreviews();
-}
-function loadPreviews(){
- if(previewStarted || !cues.length || demo.error)return;
- previewStarted=true;
- const sampler=document.createElement('video');
- sampler.muted=true;sampler.playsInline=true;sampler.preload='metadata';
- let next=0,timeout;
- function release(){
-  clearTimeout(timeout);
-  sampler.onloadedmetadata=sampler.onseeked=sampler.onerror=null;
-  sampler.removeAttribute('src');sampler.load();
- }
- function sample(){
-  clearTimeout(timeout);timeout=setTimeout(release,15000);
-  const offset=next===0?Math.min(1,demo.duration/24):0;
-  sampler.currentTime=cues[next].at+offset;
- }
- function paint(canvas,maxWidth){
-  const scale=Math.min(1,maxWidth/Math.max(sampler.videoWidth,sampler.videoHeight));
-  canvas.width=Math.max(1,Math.round(sampler.videoWidth*scale));
-  canvas.height=Math.max(1,Math.round(sampler.videoHeight*scale));
-  canvas.getContext('2d').drawImage(sampler,0,0,canvas.width,canvas.height);
-  canvas.hidden=false;
- }
- sampler.onloadedmetadata=sample;
- sampler.onseeked=()=>{
-  try{
-   if(!next){paint($('#demo-cover'),1440);$('#demo-fallback').hidden=true}
-   paint(cues[next].canvas,420);
-  }catch{release();return}
-  if(++next===cues.length)release();else sample();
- };
- sampler.onerror=release;
- sampler.src=demo.currentSrc||demo.src;
- timeout=setTimeout(release,15000);
-}
-demo.addEventListener('loadedmetadata',demoMetadata);
-demo.addEventListener('loadeddata',()=>{$('#demo-fallback').hidden=true});
-demo.addEventListener('timeupdate',syncDemo);
-demo.addEventListener('seeked',syncDemo);
-demoMetadata();scheduleVideo();
+// Use the demo's own first frame as soon as it is available.
+function showDemoFrame(){$('#demo-fallback').hidden=true}
+demo.addEventListener('loadeddata',showDemoFrame);
+if(demo.readyState>=2)showDemoFrame();
+metadata();scheduleVideo();
+
 // Comparing attempts changes the still and cue without interrupting playback.
 const attempts = all('#check [data-attempt]');
 const cases = all('#check [data-case]');
@@ -1674,12 +1609,8 @@ function showAttempt(selected){
  replay.querySelector('time').textContent=clock(+selected.dataset.start);
 }
 for(const b of attempts)b.onclick=()=>showAttempt(b);
-for(const b of all('[data-time]'))b.onclick=()=>{
- const fromMethod=b.classList.contains('jump');
- const top=$('#player-home').getBoundingClientRect().top;
- if(fromMethod || top < $('.mast').offsetHeight)jump('#video');
- play(+b.dataset.time);
- if(fromMethod)film.focus({preventScroll:true});
+for(const b of all('#method .jump[data-time]'))b.onclick=()=>{
+ jump('#video');play(Number(b.dataset.time),0);film.focus({preventScroll:true});
 };
 function activate(selected){
  tabs.forEach(tab=>{
