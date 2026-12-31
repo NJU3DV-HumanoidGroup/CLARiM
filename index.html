@@ -835,7 +835,6 @@ pre { font-size:14px }
 #ablation-table th:first-child { width:28% }
 #ablation-table th:last-child { width:15% }
 #ablation-table [data-hits] { --bar:var(--accent); position:relative; white-space:nowrap; color:var(--text); font-weight:500 }
-#ablation-table [data-hits]:nth-child(3) { --bar:var(--reference) }
 #ablation-table [data-hits]::before {
  content:""; position:absolute; top:calc(50% - 4px); left:var(--space-4); right:calc(5em + var(--space-4));
  height:var(--space-2); border-radius:var(--radius-label); background:linear-gradient(to right,var(--bar) var(--rate),var(--track) var(--rate))
@@ -884,39 +883,190 @@ pre { font-size:14px }
 #results-motion.running .switch-clock circle+circle,#video-motion.running .switch-clock circle+circle { animation:experiment-time var(--period) linear forwards }
 @keyframes experiment-time { from{stroke-dashoffset:1} to{stroke-dashoffset:0} }
 #results-viewport { overflow:hidden; overflow:clip; touch-action:pan-y pinch-zoom; margin:0 -6px; padding:0 6px }
-/* Both panels size the same three rows, even when one is off screen. */
-#results-track { display:grid; grid-template-columns:100% 100%; grid-template-rows:auto 1fr auto; transform:translateX(-100%) }
-.experiment { display:grid; grid-row:1 / -1; grid-template-rows:auto 1fr auto; grid-template-rows:subgrid; min-width:0; padding-bottom:var(--space-2) }
+/* Each study occupies the same grid cells. Only the outgoing and incoming
+   study move, so a jump from Simulation to Real-world also travels left. */
+#results-track { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto }
+.experiment { display:grid; grid-column:1; grid-row:1/-1; grid-template-rows:auto 1fr auto; grid-template-rows:subgrid; min-width:0; padding-bottom:var(--space-2) }
 .experiment > .chart-note { align-self:end }
-.experiment[aria-hidden=true] { order:-1; pointer-events:none; visibility:hidden }
-@media(max-width:1000px) {
- .results-heading { flex-direction:column; align-items:flex-start; gap:var(--space-5); margin-bottom:var(--space-3) }
+.experiment[aria-hidden=true] { pointer-events:none; visibility:hidden }
+.experiment > * { min-width:0 }
+.result-tab { min-width:110px; white-space:nowrap }
+#perception-table [data-count] { font-variant-numeric:tabular-nums }
+#results .experiment-data { display:grid; grid-template-rows:auto 1fr auto }
+#chart { display:grid; grid-auto-rows:auto }
+#results .score-label { text-wrap:balance }
+#results .score .value { white-space:nowrap }
+#results .chart-note { line-height:1.5 }
+#ablation-table tr > .component { width:9%; padding-inline:2px; text-align:center }
+@media(min-width:1152px) {
+ #ablation-table tr > .component:nth-child(2) { width:11% }
+ #ablation-table tr > .component:nth-child(3) { width:7% }
 }
-@media(max-width:520px) {
+#ablation-table td.component { color:var(--rule-strong) }
+#ablation-table td.component[aria-label=Enabled] { color:var(--accent); font-weight:600; font-size:17px }
+#ablation-table th:first-child { width:22% }
+#ablation-table th:last-child { width:9% }
+#ablation-table [data-hits]+[data-hits] { --bar:var(--reference) }
+#ablation-table :is(td,th) { padding-inline:var(--space-3) }
+#ablation-table thead th { white-space:nowrap }
+#ablation-table thead .expanded { margin-right:2px }
+#ablation-table thead :nth-child(5) .expanded::after, #ablation-table thead :nth-child(6) .expanded::after { content:"·" }
+#ablation-table :is([data-hits],:last-child) { font-variant-numeric:tabular-nums }
+
+/* The overview and table use the same 144 trials. Method colors match the main chart. */
+.sim-data { display:grid; grid-template-rows:auto 1fr; gap:var(--space-6) }
+#simulation-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:var(--space-5); background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius-panel); font-variant-numeric:tabular-nums }
+#simulation-summary > div { display:grid; gap:var(--space-1); padding-inline:clamp(16px,2.4vw,32px); align-content:start }
+#simulation-summary > div+div { border-left:1px solid var(--rule) }
+.sim-name { font-size:var(--size-ui); font-weight:600; text-wrap:balance }
+#simulation-summary strong { color:var(--accent); font-size:34px; font-weight:600; line-height:1.3; letter-spacing:-.035em; white-space:nowrap }
+.sim-compare { color:var(--muted); font-size:14px }
+.sim-compare b { color:var(--reference); margin-left:var(--space-3); white-space:nowrap; font-weight:600 }
+#simulation .study-details { margin:0; min-width:0 }
+#simulation-table { margin:0; height:100%; white-space:nowrap }
+#simulation-table :is(th,td) { padding-inline:var(--space-4) }
+#simulation-table th:first-child { width:auto }
+#simulation-table thead th:first-child { width:15% }
+#simulation-table thead th:nth-child(2) { width:12% }
+#simulation-table thead th:nth-last-child(2) { width:9% }
+#simulation-table thead th:last-child { width:11% }
+#simulation-table :is(th:nth-child(2),th[scope=row]) { text-align:left }
+#simulation-table th[scope=rowgroup] { font-weight:600; color:var(--text); font-size:var(--size-copy) }
+#simulation-table th[scope=rowgroup] span { display:block; color:var(--muted); font-size:var(--size-note); font-weight:400 }
+#simulation-table td[data-count] { position:relative; font-weight:500 }
+#simulation-table tbody tr { --bar:var(--baseline) }
+#simulation-table tbody tr+tr { --bar:var(--accent); color:var(--accent) }
+#simulation-table tbody tr+tr :is(th,td[data-count]) { font-weight:600 }
+#simulation-table tbody tr:first-child > :not([rowspan]) { border-bottom-color:transparent }
+#simulation-table tbody tr:first-child td:last-child { font-weight:600; color:var(--text) }
+#simulation-table tbody:last-child { background:var(--raised) }
+#simulation-table td[data-count]::before {
+ content:""; position:absolute; left:var(--space-4); right:calc(5em + var(--space-4)); top:calc(50% - 4px);
+ height:8px; background:linear-gradient(to right,var(--bar) var(--rate),var(--track) var(--rate)); border-radius:var(--radius-label)
+}
+@media(max-width:1151px){
+ #ablation-table .expanded { display:none }
+ #ablation-table :is(th,td), #simulation-table :is(th,td) { padding-inline:var(--space-2) }
+ #ablation-table [data-hits]::before,#simulation-table td[data-count]::before { left:8px; right:calc(4.8em + 8px) }
+}
+@media(max-width:940px){
+ #simulation-summary strong { font-size:28px }
+ #simulation-summary > div { padding-inline:14px }
+ .sim-name { font-size:14px }
+ .sim-compare { font-size:13px }
+ .sim-compare b { margin-left:6px }
+ #ablation-table td[data-hits]::before,#simulation-table td[data-count]::before { display:none }
+ #ablation-table td[data-hits]::after,#simulation-table td[data-count]::after {
+  content:""; display:block; margin-top:6px; height:6px; border-radius:var(--radius-label);
+  background:linear-gradient(to right,var(--bar) var(--rate),var(--track) var(--rate))
+ }
+ #ablation-table tr > .component { width:10% }
+ #ablation-table tr > .component:nth-child(3) { width:7% }
+ #ablation-table :is(th,td),#simulation-table :is(th,td) { padding-inline:6px }
+}
+@media(max-width:759px){
+ .results-heading { flex-direction:column; align-items:flex-start; gap:var(--space-4); margin-bottom:var(--space-3) }
+ .result-tab { min-width:0 }
+ #ablation-table .component { display:none }
+ #ablation-table :is(td,th) { padding-inline:var(--space-1) }
+ #ablation-table th:first-child { width:36% }
+ #ablation-table th:last-child { width:16% }
+ #results .score .value { font-size:clamp(21px,5.75vw,30px) }
+ #results .experiment-heading { line-height:1.4 }
+ #ablation .scale { text-wrap:balance }
+ .sim-data { gap:var(--space-4) }
+ #simulation-summary { padding-block:var(--space-4) }
+ #simulation-summary > div { padding-inline:var(--space-3); grid-template-rows:2.8em auto auto; gap:8px; font-size:14px; line-height:1.4 }
+ .sim-name { max-width:16ch }
+ .sim-compare b { display:block; margin:4px 0 0 }
+ #simulation-summary strong { font-size:clamp(23px,4.5vw,28px) }
+ #simulation-table thead th:first-child { width:17% }
+ #simulation-table thead th:last-child { width:13% }
+}
+@media(max-width:719px){
+ #chart .data-row { padding-block:14px; align-content:center }
+ #chart .task-label { gap:4px 8px; flex-wrap:nowrap }
+ #chart .task-label h4 { order:0; flex:1; font-size:14px }
+ #chart .task-label .type { white-space:nowrap }
+ #chart .pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,5vw,30px) }
+ #chart .measure { grid-template-columns:auto auto; gap:4px; font-size:13px }
+ #chart .progress { grid-column:1/-1; grid-row:2; --bs-progress-height:6px }
+ #chart .gain { font-size:12px; padding-inline:6px }
+ #results .score { gap:4px; padding-block:12px }
+ #results .score .score-label { min-height:2.8em }
+ #results .score .comparison { gap:1px }
+ #results .chart-note { font-size:13px }
+ #results .study-details summary { padding-block:16px; font-size:15px }
+}
+@media(max-width:639px){
  .results-controls { width:100%; gap:var(--space-1) }
  .results-tabs { flex:1; min-width:0 }
- .result-tab { flex:auto; font-size:13px; padding-inline:var(--space-2); min-height:40px }
+ .result-tab { flex:1; font-size:13px; padding-inline:var(--space-2); min-height:40px }
+ #simulation-table { display:grid; grid-template-rows:auto repeat(3,1fr); font-size:clamp(12px,2.8vw,14px); line-height:1.45 }
+ #simulation-table :is(thead,tbody) { display:grid; grid-template-columns:18% repeat(3,minmax(0,1fr)) 13% 19%; align-items:stretch }
+ #simulation-table tbody { grid-template-rows:auto 1fr 1fr }
+ #simulation-table thead th:first-child { display:none }
+ #simulation-table tr { display:contents }
+ #simulation-table tr > :is(th,td) { width:auto!important; padding:12px 3px; display:flex; flex-direction:column; justify-content:center }
+ #simulation-table th[scope=rowgroup] { grid-column:1/-1; flex-direction:row; justify-content:flex-start; gap:12px; align-items:center; font-size:15px; padding:10px 4px; border-bottom:0 }
+ #simulation-table tbody { border-bottom:1px solid var(--rule) }
+ #simulation-table :is(tbody td,th[scope=row]) { border-bottom:none }
+ #simulation-table td[data-count]::after { width:100% }
+ #simulation-table thead { font-size:clamp(10.5px,2.95vw,12px); overflow-wrap:normal; white-space:nowrap }
+ #simulation-table :is(th,td) { font-variant-numeric:tabular-nums }
+ #simulation-table .visually-hidden { position:absolute!important }
+ #simulation-summary > div { padding-inline:var(--space-2); font-size:12px }
+ .sim-name { font-size:inherit }
+ .sim-compare { font-size:12px }
+ #simulation-summary strong { font-size:clamp(18px,4.8vw,24px) }
+ #simulation:has(#simulation-counts:checked) #simulation-summary strong { font-size:clamp(15px,4vw,21px); letter-spacing:-.04em }
 }
-@media(max-width:374px) {
- .result-tab { font-size:12px; padding-inline:var(--space-1) }
- .experiment-heading .scale { max-width:16ch; text-wrap:balance }
+@media(max-width:500px){
+ .tab-extra { display:none }
+ .result-tab { padding-inline:3px }
+ #results .experiment-heading { font-size:13px }
+ #simulation-table tbody td[data-count] { word-spacing:-.15em; padding-inline:2px }
+ #simulation-summary > div { grid-template-rows:2.8em auto auto; gap:6px }
+ .sim-compare { display:flex; flex-wrap:wrap; gap:0 3px; font-size:11.5px }
+ .sim-compare b { width:100% }
+ #perception-table [data-count] { font-size:12px; padding-inline:1px; word-spacing:-.1em }
+}
+@media(max-width:380px){
+ .result-tab { font-size:12px; padding-inline:2px }
+ .experiment-heading .scale { max-width:18ch; text-wrap:balance }
+ #simulation-summary > div { padding-inline:5px }
+ #simulation-table { font-size:11px }
+ #simulation-table thead { font-size:10px }
+ #simulation-table tr > th[scope=row] { letter-spacing:-.03em }
+ #simulation-table tr > :is(th,td) { padding-inline:2px }
+ #simulation-table tbody td[data-count] { padding-inline:1px; font-size:10.5px; word-spacing:-.22em }
+ .sim-compare { font-size:11px }
+ #perception-table [data-count] { font-size:11px }
+}
+@supports(grid-template-rows:subgrid){
+ #simulation-summary { grid-template-rows:auto auto auto }
+ #simulation-summary > div { grid-row:1/-1; grid-template-rows:subgrid }
 }
 @media print {
- .results-controls { display:none }
+ #results .results-controls, #results .experiment-heading label { display:none }
  #results-viewport { height:auto!important; overflow:visible }
- #results-track { display:block; transform:none!important }
- .experiment[aria-hidden=true],.experiment { display:block; visibility:visible }
- #ablation-table { height:auto }
+ #results-track { display:block }
+ .experiment[aria-hidden=true],.experiment { display:block; visibility:visible!important; transform:none!important; break-inside:avoid }
+ #ablation-table,#simulation-table { height:auto }
  .experiment::before { display:block; font-weight:600; margin-top:var(--space-4) }
- #main-experiments::before { content:"Main experiments" }
+ #main-experiments::before { content:"Real-world" }
  #ablation::before { content:"Ablation study" }
+ #simulation::before { content:"Simulation" }
 }
 
-/* Both tables remain readable if a viewer suppresses inline scripts. */
+/* Keep static experiment tables available in readers without scripts. */
 #results:not(.switch-ready) .results-controls, #results:not(.switch-ready) .experiment-heading label, #results:not(.switch-ready) #main-scores { display:none }
-#results:not(.switch-ready) #results-track { display:block; transform:none }
-#results:not(.switch-ready) #ablation { margin-top:var(--space-6) }
-#results:not(.switch-ready) #ablation::before { content:"Ablation study"; font-weight:600 }
+#results:not(.switch-ready) #results-track { display:block }
+#results:not(.switch-ready) .experiment { margin-top:var(--space-6) }
+#results:not(.switch-ready) .experiment::before { content:"Real-world"; font-weight:600 }
+#results:not(.switch-ready) #ablation::before { content:"Ablation study" }
+#results:not(.switch-ready) #simulation::before { content:"Simulation" }
+
 
 /* The chapter list sets the height of both video pages, including on phones. */
 .video-heading { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:var(--space-4) }
@@ -1230,11 +1380,12 @@ SOFTWARE.
 </section>
 <section id="results" class="block wrap" aria-labelledby="results-title">
  <div class="results-heading">
-  <h2 id="results-title" tabindex="-1">Real-world experiments</h2>
+  <h2 id="results-title" tabindex="-1">Results</h2>
   <div class="results-controls">
    <div class="results-tabs" role="tablist" aria-label="Experiment">
-    <button type="button" class="result-tab" id="main-experiments-title" role="tab" aria-selected="true" aria-controls="main-experiments">Main experiments</button>
-    <button type="button" class="result-tab" id="ablation-title" role="tab" aria-selected="false" aria-controls="ablation" tabindex="-1">Ablation study</button>
+    <button type="button" class="result-tab" id="main-experiments-title" role="tab" aria-selected="true" aria-controls="main-experiments">Real-world</button>
+    <button type="button" class="result-tab" id="ablation-title" role="tab" aria-selected="false" aria-controls="ablation" tabindex="-1">Ablation<span class="tab-extra"> study</span></button>
+    <button type="button" class="result-tab" id="simulation-title" role="tab" aria-selected="false" aria-controls="simulation" tabindex="-1">Simulation</button>
    </div>
    <button type="button" id="results-motion" aria-label="Pause automatic switching" aria-controls="results-track">
     <svg class="switch-clock" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="13" pathLength="1" stroke-dasharray="1"/></svg>
@@ -1248,29 +1399,29 @@ SOFTWARE.
    <section class="experiment" role="tabpanel" id="main-experiments" aria-labelledby="main-experiments-title">
     <div class="experiment-heading">
     <span class="scale">3 rooms &nbsp; / &nbsp; 94 trials per method</span>
-     <label><input type="checkbox" id="counts" aria-controls="main-scores chart"><span>Show counts</span></label>
+     <label><input type="checkbox" id="counts" aria-controls="main-scores chart perception-table"><span>Show counts</span></label>
     </div>
     <div class="experiment-data">
      <div id="main-scores" class="score-board" role="group" aria-label="Compare metrics">
-    <button class="score" data-metric="0" aria-pressed="true" aria-controls="chart"><span class="score-label">Grounding accuracy</span><span class="value"></span><span class="comparison"></span></button>
-    <button class="score" data-metric="1" aria-pressed="false" aria-controls="chart"><span class="score-label">Task success rate</span><span class="value"></span><span class="comparison"></span></button>
+    <button class="score" data-metric="0" aria-pressed="true" aria-controls="chart"><span class="score-label">Grounding accuracy (GA)</span><span class="value"></span><span class="comparison"></span></button>
+    <button class="score" data-metric="1" aria-pressed="false" aria-controls="chart"><span class="score-label">Task success rate (TSR)</span><span class="value"></span><span class="comparison"></span></button>
      </div>
      <div id="chart" role="group" aria-label="Results by task type"></div>
      <div class="visually-hidden" id="announce" aria-live="polite" aria-atomic="true"></div>
      <div class="study-details">
       <details>
        <summary>Active perception by task type<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
-       <p class="study-note">ROI-F1 compares the objects CLARiM selected with the annotated set. Joint visibility rate (JVR) measures whether the final view shows enough to judge the spatial relation. Extra views are counted after the initial observation.</p>
-       <table>
+       <p class="study-note">ROI-F1 compares the objects CLARiM selected with the annotated set. Joint visibility rate (JVR) measures how well the final view captures the required objects together. MEV is the mean number of views taken after the initial observation.</p>
+       <table id="perception-table">
         <caption class="visually-hidden">CLARiM active perception metrics across 94 trials</caption>
-        <thead><tr><th scope="col">Task type</th><th scope="col">ROI-F1</th><th scope="col">JVR</th><th scope="col">Mean extra views</th></tr></thead>
+        <thead><tr><th scope="col">Task type</th><th scope="col">ROI-F1 ↑</th><th scope="col">JVR ↑</th><th scope="col" title="Mean extra views">MEV ↓</th></tr></thead>
         <tbody>
-         <tr><th scope="row">1 · Unique object</th><td>87.50%</td><td>100.00%</td><td>1.00</td></tr>
-         <tr><th scope="row">2 · Spatial relation</th><td>86.67%</td><td>100.00%</td><td>1.00</td></tr>
-         <tr><th scope="row">3 · Incomplete view</th><td>82.68%</td><td>96.00%</td><td>1.04</td></tr>
-         <tr><th scope="row">4 · Incomplete view, multiple groups</th><td>76.32%</td><td>86.84%</td><td>2.16</td></tr>
+         <tr><th scope="row">1 · Unique object</th><td data-count="14 / 16">87.50%</td><td data-count="16 / 16">100.00%</td><td>1.00</td></tr>
+         <tr><th scope="row">2 · Spatial relation</th><td data-count="13 / 15">86.67%</td><td data-count="15 / 15">100.00%</td><td>1.00</td></tr>
+         <tr><th scope="row">3 · Incomplete view</th><td data-count="20.67 / 25">82.68%</td><td data-count="24 / 25">96.00%</td><td>1.04</td></tr>
+         <tr><th scope="row">4 · Incomplete view, multiple groups</th><td data-count="29 / 38">76.32%</td><td data-count="33 / 38">86.84%</td><td>2.16</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">All trials</th><td>81.56%</td><td>93.62%</td><td>1.48</td></tr></tfoot>
+        <tfoot><tr><th scope="row">All trials</th><td data-count="76.67 / 94">81.56%</td><td data-count="88 / 94">93.62%</td><td>1.48</td></tr></tfoot>
        </table>
       </details>
      </div>
@@ -1279,25 +1430,58 @@ SOFTWARE.
    </section>
    <section class="experiment" role="tabpanel" id="ablation" aria-labelledby="ablation-title">
     <div class="experiment-heading">
-     <span class="scale">27 trials per configuration</span>
+     <span class="scale"><span class="tab-extra">Real-world &nbsp; / &nbsp; </span>27 trials per configuration</span>
      <label><input type="checkbox" id="ablation-counts" aria-controls="ablation-table"><span>Show counts</span></label>
     </div>
-     <div class="study-details">
-      <table id="ablation-table">
-        <caption class="visually-hidden">Target selection accuracy, grasp success rate and mean feedback retries per trial</caption>
-        <thead><tr><th scope="col">Configuration</th><th scope="col">Target selection</th><th scope="col">Grasp success</th><th scope="col">Mean retries</th></tr></thead>
-        <tbody>
-         <tr><th scope="row">DovSG</th><td data-hits="17">62.96%</td><td data-hits="15">55.56%</td><td>—</td></tr>
-         <tr><th scope="row">Spatial referring only</th><td data-hits="18">66.67%</td><td data-hits="17">62.96%</td><td>—</td></tr>
-         <tr><th scope="row">View planning only</th><td data-hits="12">44.44%</td><td data-hits="11">40.74%</td><td>—</td></tr>
-         <tr><th scope="row">Without spatial referring</th><td data-hits="15">55.56%</td><td data-hits="13">48.15%</td><td>0.15</td></tr>
-         <tr><th scope="row">Without view planning</th><td data-hits="22">81.48%</td><td data-hits="19">70.37%</td><td>0.59</td></tr>
-         <tr><th scope="row">Without feedback</th><td data-hits="21">77.78%</td><td data-hits="17">62.96%</td><td>—</td></tr>
-        </tbody>
-        <tfoot><tr><th scope="row">Full CLARiM</th><td data-hits="22">81.48%</td><td data-hits="20">74.07%</td><td>0.19</td></tr></tfoot>
-       </table>
+    <div class="study-details">
+     <table id="ablation-table">
+      <caption class="visually-hidden">Spatial referring, next best view planning and feedback for each configuration. Grounding accuracy, grasp success rate and mean feedback retries across 27 trials.</caption>
+      <thead><tr><th scope="col">Configuration</th><th scope="col" class="component">Spatial<span class="expanded"> referring</span></th><th scope="col" class="component" title="Next best view planning">NBV</th><th scope="col" class="component">Feedback</th>
+       <th scope="col" title="Grounding accuracy"><span class="expanded">Grounding accuracy </span>GA ↑</th><th scope="col" title="Grasp success rate"><span class="expanded">Grasp success rate </span>GSR ↑</th><th scope="col" title="Mean feedback retries">MFR ↓</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">Base DovSG</th><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Disabled">—</td><td data-hits="17">62.96%</td><td data-hits="15">55.56%</td><td>—</td></tr>
+       <tr><th scope="row">Spatial only</th><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Disabled">—</td><td data-hits="18">66.67%</td><td data-hits="17">62.96%</td><td>—</td></tr>
+       <tr><th scope="row">NBV only</th><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Disabled">—</td><td data-hits="12">44.44%</td><td data-hits="11">40.74%</td><td>—</td></tr>
+       <tr><th scope="row">Without spatial referring</th><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Enabled">✓</td><td data-hits="15">55.56%</td><td data-hits="13">48.15%</td><td>0.15</td></tr>
+       <tr><th scope="row">Without NBV</th><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Disabled">—</td><td class="component" aria-label="Enabled">✓</td><td data-hits="22">81.48%</td><td data-hits="19">70.37%</td><td>0.59</td></tr>
+       <tr><th scope="row">Without feedback</th><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Disabled">—</td><td data-hits="21">77.78%</td><td data-hits="17">62.96%</td><td>—</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Full model</th><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Enabled">✓</td><td class="component" aria-label="Enabled">✓</td><td data-hits="22">81.48%</td><td data-hits="20">74.07%</td><td>0.19</td></tr></tfoot>
+     </table>
+    </div>
+    <p class="chart-note">MFR is the mean number of feedback retries per trial, including trials with no retry. A dash means feedback was off.</p>
+   </section>
+   <section class="experiment" role="tabpanel" id="simulation" aria-labelledby="simulation-title">
+    <div class="experiment-heading">
+     <span class="scale">3 scenes &nbsp; / &nbsp; 144 paired trials</span>
+     <label><input type="checkbox" id="simulation-counts" aria-controls="simulation-summary simulation-table"><span>Show counts</span></label>
+    </div>
+    <div class="sim-data">
+     <div id="simulation-summary" role="group" aria-label="Overall simulation results for CLARiM compared with DovSG">
+       <div><span class="sim-name">Grounding accuracy (GA)</span><strong data-count="141 / 144">97.9%</strong><span class="sim-compare">DovSG <span data-count="57 / 144">39.6%</span><b>+58.3 pp</b></span></div>
+       <div><span class="sim-name">Grasp success rate (GSR)</span><strong data-count="100 / 144">69.4%</strong><span class="sim-compare">DovSG <span data-count="29 / 144">20.1%</span><b>+49.3 pp</b></span></div>
+       <div><span class="sim-name">Task success rate (TSR)</span><strong data-count="81 / 144">56.3%</strong><span class="sim-compare">DovSG <span data-count="23 / 144">16.0%</span><b>+40.3 pp</b></span></div>
      </div>
-     <p class="chart-note">Mean retries count feedback attempts per trial, including trials with no retry. A dash indicates that feedback was disabled.</p>
+     <div class="study-details">
+      <table id="simulation-table">
+        <caption class="visually-hidden">CLARiM and DovSG across fixed and perturbed layouts. Each method ran the same 144 trials.</caption>
+        <thead><tr><th scope="col">Layout</th><th scope="col">Method</th><th scope="col" title="Grounding accuracy">GA ↑</th><th scope="col" title="Grasp success rate">GSR ↑</th><th scope="col" title="Task success rate">TSR ↑</th><th scope="col" title="Mean extra views">MEV ↓</th><th scope="col" title="Mean time to generate a grasp pose">Time (s) ↓</th></tr></thead>
+        <tbody>
+         <tr><th scope="rowgroup" rowspan="2">Fixed<span>72 trials</span></th><th scope="row">DovSG</th><td data-count="30 / 72" style="--rate:41.7%">41.7%</td><td data-count="19 / 72" style="--rate:26.4%">26.4%</td><td data-count="15 / 72" style="--rate:20.8%">20.8%</td><td>—</td><td>220.35</td></tr>
+         <tr><th scope="row">CLARiM</th><td data-count="71 / 72" style="--rate:98.6%">98.6%</td><td data-count="52 / 72" style="--rate:72.2%">72.2%</td><td data-count="43 / 72" style="--rate:59.7%">59.7%</td><td>1.06</td><td>237.66</td></tr>
+        </tbody>
+        <tbody>
+         <tr><th scope="rowgroup" rowspan="2">Perturbed<span>72 trials</span></th><th scope="row">DovSG</th><td data-count="27 / 72" style="--rate:37.5%">37.5%</td><td data-count="10 / 72" style="--rate:13.9%">13.9%</td><td data-count="8 / 72" style="--rate:11.1%">11.1%</td><td>—</td><td>214.46</td></tr>
+         <tr><th scope="row">CLARiM</th><td data-count="70 / 72" style="--rate:97.2%">97.2%</td><td data-count="48 / 72" style="--rate:66.7%">66.7%</td><td data-count="38 / 72" style="--rate:52.8%">52.8%</td><td>1.13</td><td>237.67</td></tr>
+        </tbody>
+        <tbody>
+         <tr><th scope="rowgroup" rowspan="2">Overall<span>144 trials</span></th><th scope="row">DovSG</th><td data-count="57 / 144" style="--rate:39.6%">39.6%</td><td data-count="29 / 144" style="--rate:20.1%">20.1%</td><td data-count="23 / 144" style="--rate:16.0%">16.0%</td><td>—</td><td>217.49</td></tr>
+         <tr><th scope="row">CLARiM</th><td data-count="141 / 144" style="--rate:97.9%">97.9%</td><td data-count="100 / 144" style="--rate:69.4%">69.4%</td><td data-count="81 / 144" style="--rate:56.3%">56.3%</td><td>1.09</td><td>237.67</td></tr>
+        </tbody>
+      </table>
+     </div>
+    </div>
+    <p class="chart-note">MEV is the mean number of extra views. Time runs from the first observation to grasp pose generation.</p>
    </section>
   </div>
  </div>
@@ -1645,7 +1829,7 @@ function renderChart(){
  const asCounts=$('#counts').checked;
  const [, total, ...scores]=observations[0];
  const fmt=n=>asCounts?n+' / '+total:(100*n/total).toFixed(2)+'%';
- all('.score').forEach((btn,i)=>{
+ all('#main-scores .score').forEach((btn,i)=>{
   const a=scores[2*i],b=scores[2*i+1], diff=((b-a)*100/total).toFixed(2);
   btn.querySelector('.value').textContent=fmt(b);
   const change='+'+diff+' pp';
@@ -1657,7 +1841,7 @@ function renderChart(){
   if(i===metric)$('#announce').textContent=btn.getAttribute('aria-label');
  });
 
- all('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.metric===metric)));
+ all('#main-scores [data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.metric===metric)));
  const gains=observations.map(([,n,...v])=>100*(v[2*metric+1]-v[2*metric])/n);
  const peak=Math.max(...gains.slice(1));
  observations.forEach(([name,n,...values],i)=>{
@@ -1677,8 +1861,22 @@ function renderChart(){
  });
  $('#metric-note').textContent=metric===0?'A target is correctly grounded when the predicted point lies inside its annotated mask.':'A task succeeds when the robot places the requested object at the specified destination.';
 }
-for(const b of all('[data-metric]'))b.onclick=()=>{metric=Number(b.dataset.metric);renderChart()};
-$('#counts').onchange=renderChart;
+for(const b of all('#main-scores [data-metric]'))b.onclick=()=>{metric=Number(b.dataset.metric);renderChart()};
+// Keep the published percentages, including the fractional ROI-F1 scores.
+function bindCounts(selector, toggle, update){
+ const cells=all(selector+' [data-count]').map(el=>[el,el.textContent]);
+ const format=()=>{
+  for(const [cell,rate] of cells){
+   cell.title=cell.dataset.count+' ('+rate+')';
+   cell.textContent=toggle.checked?cell.dataset.count:rate;
+  }
+  if(update) update();
+ };
+ toggle.onchange=format;
+ format();
+}
+bindCounts('#perception-table',$('#counts'),renderChart);
+bindCounts('#simulation',$('#simulation-counts'));
 // Use the same trial counts for both number formats and the bar lengths.
 const ablationCounts=$('#ablation-counts');
 function renderAblation(){
@@ -1706,7 +1904,6 @@ $('#save').onclick=()=>{
  const url=URL.createObjectURL(new Blob([$('#bib').textContent+'\n'],{type:'application/x-bibtex;charset=utf-8'})), a=document.createElement('a');
  a.href=url;a.download='CLARiM.bib';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 };
-renderChart();
 updateNav();
 })();
 
@@ -1968,8 +2165,9 @@ if(img.complete)init();else img.addEventListener('load',init,{once:true});
  const root = document.querySelector('#results');
  const tabs = Array.from(document.querySelectorAll('.result-tab'));
  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+ const linkedPanel = () => panels.findIndex(p => '#'+p.id === location.hash);
+ const step = (from,by) => (from + by + panels.length) % panels.length;
  const motion = document.querySelector('#results-motion');
- const track = document.querySelector('#results-track');
  const viewport = document.querySelector('#results-viewport');
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const period = 3000;
@@ -1989,7 +2187,7 @@ if(img.complete)init();else img.addEventListener('load',init,{once:true});
   if (!automatic || !visible || document.hidden || touch) return;
   void motion.offsetWidth; // Restart the progress ring with the timer.
   motion.classList.add('running');
-  timer = setTimeout(() => select(1-active),period);
+  timer = setTimeout(() => select(step(active,1)),period);
  }
  function select(index){
   if (index === active) { schedule(); return; }
@@ -2004,11 +2202,17 @@ if(img.complete)init();else img.addEventListener('load',init,{once:true});
    panels[i].inert = !selected;
    panels[i].setAttribute('aria-hidden',String(!selected));
   });
-  if (outgoing && !reduced.matches && track.animate && outgoing.animate) {
-   // Grid order puts the outgoing panel on the left for either selection.
+  if (outgoing && !reduced.matches && outgoing.animate) {
+   // Only the two changing panels move. Even the wrap and direct jumps travel left.
    animations = [
-    outgoing.animate([{visibility:'visible'}, {visibility:'visible'}],timing),
-    track.animate([{transform:'translateX(0%)'}, {transform:'translateX(-100%)'}],timing)
+    outgoing.animate([
+     {visibility:'visible',transform:'translateX(0)'},
+     {visibility:'visible',transform:'translateX(calc(-100% - 24px))'}
+    ],timing),
+    panels[index].animate([
+     {transform:'translateX(calc(100% + 24px))'},
+     {transform:'translateX(0)'}
+    ],timing)
    ];
   }
   schedule();
@@ -2022,14 +2226,14 @@ if(img.complete)init();else img.addEventListener('load',init,{once:true});
  function choose(index){
   interaction();
   select(index);
-  if (location.hash === '#ablation' || location.hash === '#main-experiments') {
+  if (linkedPanel() >= 0) {
    try { history.replaceState(null,'','#results'); } catch {}
   }
  }
  tabs.forEach((tab,i) => {
   tab.addEventListener('click',() => choose(i));
   tab.addEventListener('keydown',e => {
-   const index = {ArrowLeft:1-i,ArrowRight:1-i,Home:0,End:1}[e.key];
+   const index = {ArrowLeft:step(i,-1),ArrowRight:step(i,1),Home:0,End:panels.length-1}[e.key];
    if (index === undefined) return;
    e.preventDefault();
    choose(index);
@@ -2058,18 +2262,19 @@ if(img.complete)init();else img.addEventListener('load',init,{once:true});
   const p = e.changedTouches[0], dx = p.clientX-touch.x, dy = p.clientY-touch.y;
   touch = null;
   if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5*Math.abs(dy)) { schedule(); return; }
-  choose(1-active);
+  choose(step(active,dx<0?1:-1));
   if (root.getBoundingClientRect().top < -60) root.scrollIntoView({block:'start'});
  },{passive:true});
  function syncLink(){
-  if (location.hash === '#ablation' || location.hash === '#main-experiments') {
-   select(location.hash === '#ablation' ? 1 : 0);
+  const index = linkedPanel();
+  if (index >= 0) {
+   select(index);
    root.scrollIntoView({block:'start'});
   }
  }
  root.classList.add('switch-ready');
- select(location.hash === '#ablation' ? 1 : 0);
- if (location.hash === '#ablation' || location.hash === '#main-experiments') root.scrollIntoView({block:'start'});
+ if (linkedPanel() >= 0) syncLink();
+ else select(0);
  addEventListener('hashchange',syncLink);
  document.addEventListener('visibilitychange',schedule);
  reduced.addEventListener?.('change',schedule);
